@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MY IPTV</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><span>TV</span></div>
+      <div><h1>MY IPTV</h1><p>Live TV Streaming Hub</p></div>
+    </div>
+
+    <nav class="main-menu" aria-label="Main menu">
+      <button class="menu-link active" data-menu="All">All</button>
+      <button class="menu-link" data-menu="News">News</button>
+      <button class="menu-link" data-menu="Entertainment">Entertainment</button>
+      <button class="menu-link" data-menu="Sports">Sports</button>
+      <button class="menu-link" data-menu="Science">Science</button>
+      <button class="menu-link" data-menu="Education">Education</button>
+      <button class="menu-link" data-menu="Others">Others</button>
+    </nav>
+
+    <div class="header-actions">
+      <div class="add-menu">
+        <button id="addMenuBtn" class="add-menu-btn" type="button" aria-expanded="false">
+          <span class="add-icon">＋</span><span>Add</span>
+        </button>
+        <div id="addDropdown" class="add-dropdown hidden">
+          <button type="button" data-modal="playlistModal">Add Playlist</button>
+          <button type="button" data-modal="linkModal">Add Link</button>
+          <button type="button" data-modal="liveModal">Add Live</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <aside class="sidebar">
+      <section class="search-card"><input id="channelSearch" type="search" placeholder="Search channel..." /></section>
+      <section class="channel-section">
+        <div class="section-title"><h2>Categories</h2><span id="totalChannels">0</span></div>
+        <div id="categoryList" class="category-list"></div>
+      </section>
+    </aside>
+
+    <section class="content">
+      <section class="player-card">
+        <div class="player-topbar">
+          <div><h2 id="nowPlaying">Select a channel</h2><p id="channelMeta">Header-এর Add বাটন থেকে playlist/link/live source load করুন।</p></div>
+          <div class="player-status"><span id="playerStateDot"></span><span id="playerStateText">Idle</span></div>
+        </div>
+
+        <div class="video-frame">
+          <video id="videoPlayer" playsinline preload="auto"></video>
+          <iframe id="liveFrame" class="live-frame hidden" title="Live Source Player" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>
+
+          <div id="emptyState" class="empty-state"><div class="empty-tv">▣</div><h3>MY IPTV Player</h3><p>চ্যানেল সিলেক্ট করলে এখানে Live stream play হবে।</p></div>
+          <div id="errorState" class="error-state hidden"><h3>Channel could not play</h3><p id="errorText">Stream offline, CORS blocked, geo-blocked, DRM protected অথবা browser unsupported হতে পারে।</p></div>
+
+          <div class="control-bar">
+            <button id="prevBtn" class="icon-btn" title="Back / Previous channel">⏮</button>
+            <button id="playBtn" class="icon-btn main-play" title="Play / Pause">▶</button>
+            <button id="nextBtn" class="icon-btn" title="Front / Next channel">⏭</button>
+            <button id="muteBtn" class="icon-btn" title="Mute / Unmute">🔊</button>
+            <input id="volumeRange" class="volume" type="range" min="0" max="1" step="0.01" value="1" title="Volume" />
+            <button id="qualityBtn" class="icon-btn text-btn" title="Quality">HD</button>
+            <button id="settingsBtn" class="icon-btn" title="Settings">⚙</button>
+            <button id="miniBtn" class="icon-btn" title="Mini View / Picture in Picture">▣</button>
+            <button id="fullBtn" class="icon-btn" title="Full Screen">⛶</button>
+          </div>
+
+          <div id="qualityPanel" class="floating-panel hidden"><h4>Quality</h4><div id="qualityOptions"></div></div>
+          <div id="settingsPanel" class="floating-panel settings-panel hidden">
+            <h4>Player Settings</h4>
+            <label><input id="autoplayToggle" type="checkbox" checked /> Auto play selected channel</label>
+            <label><input id="rememberToggle" type="checkbox" checked /> Remember last channel</label>
+            <label><input id="fitToggle" type="checkbox" /> Fit video to frame</label>
+            <label class="proxy-setting">Optional proxy prefix<input id="proxyPrefix" type="text" placeholder="যেমন: http://localhost:8080/" /></label>
+          </div>
+        </div>
+      </section>
+
+      <section class="related-card">
+        <div class="section-heading"><h2>Related Channel</h2><p id="relatedSubtitle">Same category channels will appear here.</p></div>
+        <div id="relatedChannels" class="related-grid"></div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer"><p>Tanvir Ahmed @ 2026 - All Right Reserve</p><p>Made in Bangladesh @ BD.</p></footer>
+
+  <div id="modalBackdrop" class="modal-backdrop hidden"></div>
+
+  <section id="playlistModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-header"><div><h2>Add Playlist</h2><p>TXT / XLSX / JSON / M3U / M3U8 ফাইল আপলোড করুন</p></div><button class="modal-close" data-close-modal>×</button></div>
+    <label class="file-drop" for="playlistFile"><input id="playlistFile" type="file" accept=".txt,.xlsx,.xls,.json,.m3u,.m3u8,application/json,text/plain" /><span class="file-icon">⬆</span><strong id="fileName">Choose Playlist File</strong><small>আপনার playlist browser-এ locally parse হবে</small></label>
+    <button id="loadBtn" class="primary-btn">Load Channel</button>
+    <div id="loadStatus" class="status-box">কোনো playlist লোড করা হয়নি।</div>
+  </section>
+
+  <section id="linkModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-header"><div><h2>Add Link</h2><p>সরাসরি .m3u8 বা playable stream link যুক্ত করুন</p></div><button class="modal-close" data-close-modal>×</button></div>
+    <div class="input-row"><label for="linkNameInput">Channel name <span>optional</span></label><input id="linkNameInput" type="text" placeholder="যেমন: My Sports HD" /></div>
+    <div class="input-row"><label for="linkInput">.m3u8 / stream link</label><input id="linkInput" type="url" placeholder="https://example.com/live/channel.m3u8" /></div>
+    <button id="loadLinkBtn" class="primary-btn">Load Link</button>
+    <div id="linkStatus" class="status-box">লিংক দিলে sidebar-এ channel যুক্ত হবে এবং player-এ play হবে।</div>
+  </section>
+
+  <section id="liveModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-header"><div><h2>Add Live</h2><p>Website, YouTube Live, social live অথবা direct video link দিন</p></div><button class="modal-close" data-close-modal>×</button></div>
+    <div class="input-row"><label for="liveInput">Direct live link</label><input id="liveInput" type="url" placeholder="https://www.youtube.com/watch?v=..." /></div>
+    <button id="loadLiveBtn" class="primary-btn">Load Live</button>
+    <div id="liveStatus" class="status-box">YouTube link হলে embed mode ব্যবহার হবে। অন্য website iframe block করলে browser player দেখাতে পারবে না।</div>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>
